@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nuestra Historia en las Estrellas 🌌</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        /* Importamos una fuente cursiva más legible y profesional */
+        @import url('https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@400;600&display=swap');
+
+        :root {
+            --pink: #FF85A1;
+            --red: #E62429;
+            --night: #050505;
+            --gold: #FFD700;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--night);
+            font-family: 'Fredoka', sans-serif;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- FONDO DE ESTRELLAS --- */
+        #stars-container {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 0;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #050505 100%);
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            opacity: 0.5;
+            animation: twinkle var(--d) infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); filter: blur(1px); }
+        }
+
+        /* --- PORTADA GIGANTE --- */
+        #cover-screen {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            transition: 1.5s all ease;
+        }
+
+        .book-cover {
+            width: 350px;
+            height: 500px;
+            background: var(--red);
+            border-radius: 5px 25px 25px 5px;
+            box-shadow: 0 0 50px rgba(230, 36, 41, 0.4), inset -10px 0 20px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            border-left: 20px solid #8b1014;
+            transform: perspective(1000px) rotateY(-10deg);
+            transition: 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .book-cover:hover {
+            transform: perspective(1000px) rotateY(-25deg) scale(1.05);
+            box-shadow: 0 0 80px rgba(230, 36, 41, 0.6);
+        }
+
+        .book-cover h2 {
+            color: var(--gold);
+            font-family: 'Caveat', cursive;
+            font-size: 3.2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* --- LIBRO ABIERTO --- */
+        #main-book {
+            display: none;
+            width: 90%;
+            max-width: 800px;
+            height: 85vh;
+            background: white;
+            border-radius: 10px;
+            position: relative;
+            z-index: 20;
+            box-shadow: 0 0 100px rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .page {
+            padding: 40px 60px;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            box-sizing: border-box;
+            background: #fff;
+            background-image: linear-gradient(#e5e5e5 1px, transparent 1px);
+            background-size: 100% 2.8rem;
+        }
+
+        .page.active { display: flex; animation: pageFlip 1s ease-out; }
+
+        @keyframes pageFlip {
+            from { transform: translateX(100%) rotateY(-90deg); opacity: 0; }
+            to { transform: translateX(0) rotateY(0deg); opacity: 1; }
+        }
+
+        /* --- FOTO CORREGIDA (No tapa el texto) --- */
+        .photo-frame {
+            position: absolute;
+            top: 25px;
+            right: 40px; /* Movida a la derecha para dar espacio al texto */
+            width: 200px;
+            background: white;
+            padding: 12px 12px 45px 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transform: rotate(5deg);
+            z-index: 30;
+            border: 1px solid #ddd;
+        }
+
+        .photo-frame img { width: 100%; height: 180px; object-fit: cover; }
+
+        /* --- ESTILO DE LETRA Y POSICIÓN CORREGIDA --- */
+        .story-content {
+            margin-top: 240px; /* Bajamos el texto para que no choque con la foto */
+            font-family: 'Caveat', cursive; /* Nueva fuente más profesional */
+            font-size: 2.1rem;
+            color: #222;
+            line-height: 2.8rem; 
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .btn-nav {
+            position: absolute;
+            bottom: 30px;
+            right: 40px;
+            background: var(--pink);
+            color: white;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 133, 161, 0.4);
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .btn-nav:hover { background: var(--red); transform: scale(1.05); }
+
+    </style>
+</head>
+<body>
+
+    <div id="stars-container"></div>
+
+    <div id="cover-screen">
+        <div class="book-cover" onclick="openBook()">
+            <h2>Nuestra Eterna Historia</h2>
+            <div style="color:white; font-size: 0.9rem; margin-top:20px; font-family: 'Fredoka';">Toca para entrar a mi corazón</div>
+        </div>
+    </div>
+
+    <div id="main-book"></div>
+
+    <script>
+        // ESTRELLAS
+        const starsContainer = document.getElementById('stars-container');
+        for (let i = 0; i < 150; i++) {
+            const star = document.createElement('div');
+            star.className = 'star';
+            const size = Math.random() * 3 + 'px';
+            star.style.width = size;
+            star.style.height = size;
+            star.style.top = Math.random() * 100 + '%';
+            star.style.left = Math.random() * 100 + '%';
+            star.style.setProperty('--d', (Math.random() * 3 + 2) + 's');
+            starsContainer.appendChild(star);
+        }
+
+        const stories = [
+            "Desde el primer momento en que entraste en mi vida, supe que no eras solo una coincidencia, sino el regalo más hermoso que el destino tenía guardado para mí. Eres mi Mary Jane, mi fuerza cuando me siento débil y mi luz cuando todo parece estar a oscuras. No hay palabras suficientes en este mundo para describir lo mucho que admiro tu valentía, tu inteligencia y esa bondad infinita que hace que todos a tu alrededor se sientan especiales. Hoy celebramos tu día, pero para mí, cada segundo que paso a tu lado es un motivo de fiesta.",
+            "Mirar esta foto es recordar que cada risa compartida y cada reto superado nos han hecho más fuertes. Eres una mujer excepcional, con una capacidad de amar que no conoce límites. Me encanta cómo logras combinar la dulzura de Hello Kitty con la determinación de una superheroína. Gracias por ser mi confidente, mi apoyo incondicional y la razón por la que siempre tengo una sonrisa en los labios. Eres, sin duda alguna, lo mejor que me ha pasado en la vida.",
+            "A veces me pierdo en tus ojos y descubro universos enteros de paz y felicidad. Eres mi refugio seguro, ese lugar al que siempre quiero volver sin importar lo que pase afuera. Tu inteligencia me asombra cada día más y tu forma de ver la vida me inspira a ser la mejor versión de mí mismo. No solo eres mi mujer, eres mi equipo, mi motor y mi mayor orgullo. Gracias por cada detalle, por cada palabra de aliento y por amarme de la forma tan única en que lo haces.",
+            "Cada capítulo que escribimos juntos es mi favorito. Me fascina la forma en que entiendes mis silencios y cómo logras llenar de alegría cada rincón de nuestra casa. Eres una mujer llena de luz, de sueños y de una energía que contagia a cualquiera. En este día tan especial, quiero recordarte que eres capaz de lograr todo lo que te propongas, porque tienes el corazón más valiente que he conocido jamás. Estaré siempre a tu lado.",
+            "Eres el equilibrio perfecto en mi mundo. Me encanta nuestra complicidad, nuestras bromas internas y esa forma tan nuestra de querernos. Gracias por enseñarme que el amor verdadero se construye día a día, con paciencia, respeto y mucha ternura. Eres la mujer de mis sueños convertida en realidad, y cada día que pasa me convenzo más de que fuimos hechos el uno para el otro. No importa cuántos años pasen, mi corazón siempre latirá por ti.",
+            "Amo la mujer en la que te has convertido y la que sigues construyendo día con día. Tu resiliencia es admirable y tu corazón es tan grande que a veces me pregunto cómo cabe tanta bondad en una sola persona. Gracias por permitirme ser parte de tu camino, por dejarme ver tu vulnerabilidad y por confiar en mí para cuidar de tus sueños. Eres mi Spider-Gwen, mi guerrera favorita y el amor de mi existencia.",
+            "Recordar nuestros inicios es darme cuenta de cuánto hemos crecido juntos. Hemos construido un puente de confianza y amor que nada puede romper. Eres una mujer inteligente, capaz y con una sensibilidad que me enamora profundamente. Gracias por tus besos que curan el alma y por tus abrazos que me hacen sentir que todo estará bien. Eres mi hogar, mi paz y mi mayor bendición. No cambiaría nada, porque todo nos trajo a este momento.",
+            "Llegamos a esta última página, pero nuestra historia es infinita, como las estrellas que nos rodean. Eres y siempre serás la dueña de mis suspiros, la protagonista de mis oraciones y el amor de mi vida. Gracias por ser tú, por ser auténtica y por amarme de esta manera tan divina. Te amo en este universo y en todos los que existan. ¡Feliz Día de la Mujer, mi reina hermosa! Este es solo el comienzo de nuestra gran historia."
+        ];
+
+        let currentPage = 0;
+
+        function openBook() {
+            document.getElementById('cover-screen').style.transform = 'scale(0.5) translateY(-200%)';
+            document.getElementById('cover-screen').style.opacity = '0';
+            setTimeout(() => {
+                document.getElementById('cover-screen').style.display = 'none';
+                const book = document.getElementById('main-book');
+                book.style.display = 'block';
+                showPage(0);
+            }, 1000);
+        }
+
+        function showPage(index) {
+            const container = document.getElementById('main-book');
+            container.innerHTML = ""; 
+
+            const page = document.createElement('div');
+            page.className = 'page active';
+            page.innerHTML = `
+                <div class="photo-frame">
+                    <img src="fotos/${index + 1}.jpeg" onerror="this.src='https://via.placeholder.com/200x250?text=Foto+${index+1}'">
+                </div>
+                <div class="story-content" id="writer"></div>
+                <button class="btn-nav" onclick="${index === 7 ? 'finish()' : 'next()'}">
+                    ${index === 7 ? 'Te amo por siempre ❤' : 'Siguiente Página ✨'}
+                </button>
+            `;
+            container.appendChild(page);
+            typeText(stories[index]);
+        }
+
+        function typeText(text) {
+            let i = 0;
+            const target = document.getElementById('writer');
+            function typing() {
+                if (i < text.length) {
+                    target.innerHTML += text.charAt(i);
+                    i++;
+                    setTimeout(typing, 30);
+                }
+            }
+            typing();
+        }
+
+        function next() {
+            currentPage++;
+            showPage(currentPage);
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.8 },
+                colors: ['#FF85A1', '#FFD700']
+            });
+        }
+
+        function finish() {
+            confetti({
+                particleCount: 500,
+                spread: 160,
+                origin: { y: 0.5 }
+            });
+        }
+    </script>
+</body>
+</html>
